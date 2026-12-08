@@ -5,6 +5,7 @@ import 'package:gestiondepense/features/auth/presentation/auth_providers.dart';
 import 'package:gestiondepense/features/budget/presentation/budget_providers.dart';
 import 'package:gestiondepense/features/budget/presentation/home_tab.dart';
 import 'package:gestiondepense/features/budget/presentation/settings_tab.dart';
+import 'package:gestiondepense/features/expenses/presentation/quick_expense_sheet.dart';
 
 /// Main 3-tab navigation shell displayed once the student is authenticated.
 class AppShell extends ConsumerStatefulWidget {
@@ -39,6 +40,7 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(authStateProvider).value;
+    final currentBudget = ref.watch(currentCycleBudgetProvider).value;
 
     final pages = <Widget>[
       const HomeTab(),
@@ -51,6 +53,14 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
         title: const Text('Money Trail'),
       ),
       body: pages[_selectedIndex],
+      floatingActionButton: _selectedIndex == 0 && currentBudget != null
+          ? FloatingActionButton(
+              key: const Key('add_expense_fab'),
+              tooltip: 'Ajouter une dépense',
+              onPressed: () => showQuickExpenseSheet(context),
+              child: const Icon(Icons.add),
+            )
+          : null,
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) => setState(() => _selectedIndex = index),

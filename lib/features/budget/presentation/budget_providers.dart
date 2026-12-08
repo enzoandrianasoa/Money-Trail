@@ -8,6 +8,7 @@ import 'package:gestiondepense/features/budget/data/supabase_budget_repository.d
 import 'package:gestiondepense/features/budget/domain/budget.dart';
 import 'package:gestiondepense/features/budget/domain/budget_repository.dart';
 import 'package:gestiondepense/features/budget/domain/remaining_budget_calculator.dart';
+import 'package:gestiondepense/features/expenses/presentation/expense_providers.dart';
 
 /// Provides the active [BudgetRepository] (overridden in tests with an in-memory fake).
 final budgetRepositoryProvider = Provider<BudgetRepository>((ref) {
@@ -52,8 +53,13 @@ final currentCycleBudgetProvider = FutureProvider<Budget?>(
 /// Active fixed charges for the current cycle (0 until Ticket 04).
 final activeFixedChargesTotalProvider = Provider<int>((ref) => 0);
 
-/// Expenses for the current cycle (empty until Ticket 03).
-final currentCycleExpensesProvider = Provider<List<CycleExpense>>((ref) => const []);
+/// Expenses for the current cycle mapped to [CycleExpense] for budget calculation.
+final currentCycleExpensesProvider = Provider<List<CycleExpense>>((ref) {
+  final expenses = ref.watch(currentCycleExpensesAsyncProvider).value ?? const [];
+  return expenses
+      .map((e) => CycleExpense(date: e.date, amountMga: e.amountMga))
+      .toList();
+});
 
 const _calculator = RemainingBudgetCalculator();
 
