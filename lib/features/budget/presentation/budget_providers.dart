@@ -9,6 +9,7 @@ import 'package:gestiondepense/features/budget/domain/budget.dart';
 import 'package:gestiondepense/features/budget/domain/budget_repository.dart';
 import 'package:gestiondepense/features/budget/domain/remaining_budget_calculator.dart';
 import 'package:gestiondepense/features/expenses/presentation/expense_providers.dart';
+import 'package:gestiondepense/features/fixed_charges/presentation/fixed_charge_providers.dart';
 
 /// Provides the active [BudgetRepository] (overridden in tests with an in-memory fake).
 final budgetRepositoryProvider = Provider<BudgetRepository>((ref) {
@@ -50,8 +51,13 @@ final currentCycleBudgetProvider = FutureProvider<Budget?>(
   retry: (retryCount, error) => null,
 );
 
-/// Active fixed charges for the current cycle (0 until Ticket 04).
-final activeFixedChargesTotalProvider = Provider<int>((ref) => 0);
+/// Sum of active fixed charges for the current user.
+final activeFixedChargesTotalProvider = Provider<int>((ref) {
+  final charges = ref.watch(fixedChargesProvider).value ?? const [];
+  return charges
+      .where((c) => c.isActive)
+      .fold<int>(0, (sum, c) => sum + c.amountMga);
+});
 
 /// Expenses for the current cycle mapped to [CycleExpense] for budget calculation.
 final currentCycleExpensesProvider = Provider<List<CycleExpense>>((ref) {

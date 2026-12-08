@@ -9,10 +9,12 @@ import 'package:gestiondepense/features/auth/domain/auth_user.dart';
 import 'package:gestiondepense/features/auth/presentation/auth_providers.dart';
 import 'package:gestiondepense/features/budget/domain/budget.dart';
 import 'package:gestiondepense/features/budget/presentation/budget_providers.dart';
+import 'package:gestiondepense/features/fixed_charges/presentation/fixed_charge_providers.dart';
 
 import '../../fakes/fake_clock.dart';
 import '../../fakes/in_memory_auth_repository.dart';
 import '../../fakes/in_memory_budget_repository.dart';
+import '../../fakes/in_memory_fixed_charge_repository.dart';
 
 void main() {
   Widget buildTestApp(
@@ -43,6 +45,9 @@ void main() {
       overrides: [
         authRepositoryProvider.overrideWithValue(authRepo),
         budgetRepositoryProvider.overrideWithValue(budgetRepo),
+        fixedChargeRepositoryProvider.overrideWithValue(
+          InMemoryFixedChargeRepository(),
+        ),
         clockProvider.overrideWithValue(FakeClock(now)),
       ],
       child: const MoneyTrailApp(),
@@ -146,6 +151,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('soavina@univ.mg'), findsOneWidget);
 
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('sign_out_button')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('sign_out_button')));
     await tester.pumpAndSettle();
 
