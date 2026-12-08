@@ -1,4 +1,4 @@
-# GestionDepense
+# Money Trail
 
 Application mobile personnelle permettant aux étudiants de suivre leurs dépenses quotidiennes en Ariary (MGA) et de visualiser leur reste à vivre.
 

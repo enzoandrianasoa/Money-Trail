@@ -1,4 +1,4 @@
-# Spécification : MVP Suivi de Dépenses Étudiant (`GestionDepense`)
+# Spécification : MVP Suivi de Dépenses Étudiant (`Money Trail`)
 
 Status: ready-for-agent
 

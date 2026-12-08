@@ -4,11 +4,11 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] L'étudiant peut s'inscrire avec email et mot de passe et accéder directement à l'application.
-- [ ] L'étudiant peut se connecter par email/mot de passe ou via Google Sign-In.
-- [ ] La session authentifiée est restaurée automatiquement au redémarrage de l'application.
-- [ ] L'étudiant peut se déconnecter depuis l'onglet Budget & Réglages et est renvoyé vers l'écran de connexion.
-- [ ] La navigation entre les 3 onglets (Accueil, Historique, Budget & Réglages) fonctionne après connexion.
-- [ ] Les parcours d'authentification et de navigation sont couverts par des tests automatisés via la couture de test en mémoire.
+- [x] L'étudiant peut s'inscrire avec email et mot de passe et accéder directement à l'application.
+- [x] L'étudiant peut se connecter par email/mot de passe ou via Google Sign-In.
+- [x] La session authentifiée est restaurée automatiquement au redémarrage de l'application.
+- [x] L'étudiant peut se déconnecter depuis l'onglet Budget & Réglages et est renvoyé vers l'écran de connexion.
+- [x] La navigation entre les 3 onglets (Accueil, Historique, Budget & Réglages) fonctionne après connexion.
+- [x] Les parcours d'authentification et de navigation sont couverts par des tests automatisés via la couture de test en mémoire.

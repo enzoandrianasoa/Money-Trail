@@ -1,6 +1,6 @@
 {
-    "name": "gestiondepense",
-    "short_name": "gestiondepense",
+    "name": "Money Trail",
+    "short_name": "Money Trail",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
