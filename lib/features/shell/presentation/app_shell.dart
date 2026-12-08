@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:gestiondepense/features/auth/presentation/auth_providers.dart';
+import 'package:gestiondepense/features/budget/presentation/budget_providers.dart';
+import 'package:gestiondepense/features/budget/presentation/home_tab.dart';
+import 'package:gestiondepense/features/budget/presentation/settings_tab.dart';
 
 /// Main 3-tab navigation shell displayed once the student is authenticated.
 class AppShell extends ConsumerStatefulWidget {
@@ -11,17 +14,36 @@ class AppShell extends ConsumerStatefulWidget {
   ConsumerState<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends ConsumerState<AppShell> {
+class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver {
   int _selectedIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      ref.read(cycleRefreshProvider.notifier).refresh();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(authStateProvider).value;
 
     final pages = <Widget>[
-      const _HomePlaceholderTab(),
+      const HomeTab(),
       const _HistoryPlaceholderTab(),
-      _SettingsTab(email: user?.email ?? ''),
+      SettingsTab(email: user?.email ?? ''),
     ];
 
     return Scaffold(
@@ -54,17 +76,6 @@ class _AppShellState extends ConsumerState<AppShell> {
   }
 }
 
-class _HomePlaceholderTab extends StatelessWidget {
-  const _HomePlaceholderTab();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Center(
-      child: Text('Accueil — Reste à vivre'),
-    );
-  }
-}
-
 class _HistoryPlaceholderTab extends StatelessWidget {
   const _HistoryPlaceholderTab();
 
@@ -72,34 +83,6 @@ class _HistoryPlaceholderTab extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Center(
       child: Text('Historique des dépenses'),
-    );
-  }
-}
-
-class _SettingsTab extends ConsumerWidget {
-  const _SettingsTab({required this.email});
-
-  final String email;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        if (email.isNotEmpty)
-          ListTile(
-            leading: const Icon(Icons.person_outline),
-            title: const Text('Compte connecté'),
-            subtitle: Text(email),
-          ),
-        const SizedBox(height: 16),
-        FilledButton.tonalIcon(
-          key: const Key('sign_out_button'),
-          onPressed: () => ref.read(authRepositoryProvider).signOut(),
-          icon: const Icon(Icons.logout),
-          label: const Text('Se déconnecter'),
-        ),
-      ],
     );
   }
 }

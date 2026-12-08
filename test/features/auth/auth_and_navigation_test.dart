@@ -3,16 +3,47 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:gestiondepense/app.dart';
+import 'package:gestiondepense/core/clock/app_clock.dart';
+import 'package:gestiondepense/core/money/mga_formatter.dart';
 import 'package:gestiondepense/features/auth/domain/auth_user.dart';
 import 'package:gestiondepense/features/auth/presentation/auth_providers.dart';
+import 'package:gestiondepense/features/budget/domain/budget.dart';
+import 'package:gestiondepense/features/budget/presentation/budget_providers.dart';
 
+import '../../fakes/fake_clock.dart';
 import '../../fakes/in_memory_auth_repository.dart';
+import '../../fakes/in_memory_budget_repository.dart';
 
 void main() {
-  Widget buildTestApp(InMemoryAuthRepository authRepo) {
+  Widget buildTestApp(
+    InMemoryAuthRepository authRepo, {
+    List<Budget>? initialBudgets,
+  }) {
+    final now = DateTime(2026, 6, 1, 9, 0);
+    final cycleMonth = formatCycleMonth(now);
+    final budgetRepo = InMemoryBudgetRepository(
+      initialBudgets: initialBudgets ??
+          [
+            Budget(
+              id: 'b-default',
+              userId: 'u1',
+              cycleMonth: cycleMonth,
+              amountMga: 300000,
+            ),
+            Budget(
+              id: 'b-koto',
+              userId: 'user-koto@univ.mg',
+              cycleMonth: cycleMonth,
+              amountMga: 300000,
+            ),
+          ],
+    );
+
     return ProviderScope(
       overrides: [
         authRepositoryProvider.overrideWithValue(authRepo),
+        budgetRepositoryProvider.overrideWithValue(budgetRepo),
+        clockProvider.overrideWithValue(FakeClock(now)),
       ],
       child: const MoneyTrailApp(),
     );
@@ -84,17 +115,14 @@ void main() {
     expect(find.text('Accueil — Reste à vivre'), findsOneWidget);
   });
 
-  testWidgets('user can sign in with Google', (tester) async {
+  testWidgets('Google sign-in button is not shown on auth screen', (tester) async {
     final authRepo = InMemoryAuthRepository();
     addTearDown(authRepo.dispose);
 
     await tester.pumpWidget(buildTestApp(authRepo));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('auth_google_button')));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Accueil — Reste à vivre'), findsOneWidget);
+    expect(find.byKey(const Key('auth_google_button')), findsNothing);
   });
 
   testWidgets('existing session is restored on startup and user can navigate and sign out', (

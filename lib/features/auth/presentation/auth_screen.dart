@@ -48,10 +48,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     });
   }
 
-  Future<void> _submitGoogleAuth() async {
-    await _runAuthAction(() => ref.read(authRepositoryProvider).signInWithGoogle());
-  }
-
   Future<void> _runAuthAction(Future<void> Function() action) async {
     setState(() {
       _isLoading = true;
@@ -162,13 +158,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : Text(_isSignUp ? 'Créer un compte' : 'Se connecter'),
-                    ),
-                    const SizedBox(height: 12),
-                    OutlinedButton.icon(
-                      key: const Key('auth_google_button'),
-                      onPressed: _isLoading ? null : _submitGoogleAuth,
-                      icon: const Icon(Icons.login),
-                      label: const Text('Continuer avec Google'),
                     ),
                     const SizedBox(height: 16),
                     TextButton(
