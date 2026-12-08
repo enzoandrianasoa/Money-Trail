@@ -12,6 +12,7 @@ class InMemoryBudgetRepository implements BudgetRepository {
 
   final Map<String, Budget> _budgets = {};
   int _nextId = 1;
+  BudgetFailure? nextError;
 
   String _key(String userId, String cycleMonth) => '$userId|$cycleMonth';
 
@@ -20,6 +21,11 @@ class InMemoryBudgetRepository implements BudgetRepository {
     required String userId,
     required DateTime cycleDate,
   }) async {
+    final error = nextError;
+    if (error != null) {
+      nextError = null;
+      throw error;
+    }
     return _budgets[_key(userId, formatCycleMonth(cycleDate))];
   }
 

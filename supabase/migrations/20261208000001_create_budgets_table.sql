@@ -11,6 +11,8 @@ create table if not exists public.budgets (
 
 alter table public.budgets enable row level security;
 
+grant select, insert, update, delete on table public.budgets to authenticated;
+
 create policy "Users can view their own budgets"
   on public.budgets
   for select

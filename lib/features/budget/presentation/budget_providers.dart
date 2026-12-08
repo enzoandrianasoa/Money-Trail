@@ -33,18 +33,21 @@ final cycleRefreshProvider = NotifierProvider<CycleRefreshNotifier, int>(
 );
 
 /// Loads the [Budget] for the authenticated user and current calendar cycle.
-final currentCycleBudgetProvider = FutureProvider<Budget?>((ref) async {
-  ref.watch(cycleRefreshProvider);
-  final user = ref.watch(authStateProvider).value;
-  if (user == null) return null;
+final currentCycleBudgetProvider = FutureProvider<Budget?>(
+  (ref) async {
+    ref.watch(cycleRefreshProvider);
+    final user = ref.watch(authStateProvider).value;
+    if (user == null) return null;
 
-  final clock = ref.watch(clockProvider);
-  final repo = ref.watch(budgetRepositoryProvider);
-  return repo.getBudgetForCycle(
-    userId: user.id,
-    cycleDate: clock.now(),
-  );
-});
+    final clock = ref.watch(clockProvider);
+    final repo = ref.watch(budgetRepositoryProvider);
+    return repo.getBudgetForCycle(
+      userId: user.id,
+      cycleDate: clock.now(),
+    );
+  },
+  retry: (retryCount, error) => null,
+);
 
 /// Active fixed charges for the current cycle (0 until Ticket 04).
 final activeFixedChargesTotalProvider = Provider<int>((ref) => 0);

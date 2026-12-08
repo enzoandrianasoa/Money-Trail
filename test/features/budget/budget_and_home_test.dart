@@ -167,4 +167,29 @@ void main() {
       '9 000 Ar',
     );
   });
+
+  testWidgets('budget load error surfaces immediately with retry button instead of spinning', (
+    tester,
+  ) async {
+    final authRepo = InMemoryAuthRepository(
+      initialUser: const AuthUser(id: 'u1', email: 'soavina@univ.mg'),
+    );
+    final budgetRepo = InMemoryBudgetRepository()
+      ..nextError = const BudgetFailure('permission denied for table budgets');
+    final clock = FakeClock(DateTime(2026, 6, 1, 9, 0));
+    addTearDown(authRepo.dispose);
+
+    await tester.pumpWidget(
+      buildTestApp(authRepo: authRepo, budgetRepo: budgetRepo, clock: clock),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('permission denied for table budgets'), findsOneWidget);
+    expect(find.text('Réessayer'), findsOneWidget);
+
+    await tester.tap(find.text('Réessayer'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('budget_onboarding_card')), findsOneWidget);
+  });
 }
