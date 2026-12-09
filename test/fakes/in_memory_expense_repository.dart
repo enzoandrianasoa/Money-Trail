@@ -9,6 +9,7 @@ class InMemoryExpenseRepository implements ExpenseRepository {
   final List<Expense> _expenses;
   int _nextId = 1;
   ExpenseFailure? nextError;
+  ExpenseFailure? nextReadError;
 
   List<Expense> get allExpenses => List.unmodifiable(_expenses);
 
@@ -17,6 +18,12 @@ class InMemoryExpenseRepository implements ExpenseRepository {
     required String userId,
     required DateTime cycleDate,
   }) async {
+    final error = nextReadError;
+    if (error != null) {
+      nextReadError = null;
+      throw error;
+    }
+
     return _expenses
         .where(
           (e) =>

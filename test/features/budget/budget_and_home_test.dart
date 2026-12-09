@@ -10,11 +10,14 @@ import 'package:gestiondepense/features/budget/domain/budget.dart';
 import 'package:gestiondepense/features/budget/domain/remaining_budget_calculator.dart';
 import 'package:gestiondepense/features/budget/presentation/budget_providers.dart';
 import 'package:gestiondepense/features/expenses/presentation/expense_providers.dart';
+import 'package:gestiondepense/features/reminders/presentation/reminder_providers.dart';
 
 import '../../fakes/fake_clock.dart';
+import '../../fakes/fake_reminder_scheduler.dart';
 import '../../fakes/in_memory_auth_repository.dart';
 import '../../fakes/in_memory_budget_repository.dart';
 import '../../fakes/in_memory_category_repository.dart';
+import '../../fakes/in_memory_reminder_preferences_repository.dart';
 
 void main() {
   Widget buildTestApp({
@@ -30,6 +33,10 @@ void main() {
         categoryRepositoryProvider.overrideWithValue(
           InMemoryCategoryRepository(),
         ),
+        reminderPreferencesRepositoryProvider.overrideWithValue(
+          InMemoryReminderPreferencesRepository(),
+        ),
+        reminderSchedulerProvider.overrideWithValue(FakeReminderScheduler()),
         clockProvider.overrideWithValue(clock),
         currentCycleExpensesProvider.overrideWithValue(expenses),
       ],

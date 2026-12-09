@@ -76,10 +76,22 @@ class _HistoryTabState extends ConsumerState<HistoryTab> {
       error: (error, _) => Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Text(
-            error.toString(),
-            textAlign: TextAlign.center,
-            style: TextStyle(color: theme.colorScheme.error),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                error.toString(),
+                textAlign: TextAlign.center,
+                style: TextStyle(color: theme.colorScheme.error),
+              ),
+              const SizedBox(height: 12),
+              FilledButton(
+                key: const Key('history_retry_button'),
+                onPressed: () =>
+                    ref.read(cycleRefreshProvider.notifier).refresh(),
+                child: const Text('Réessayer'),
+              ),
+            ],
           ),
         ),
       ),

@@ -97,9 +97,21 @@ class CategoriesSection extends ConsumerWidget {
                   child: CircularProgressIndicator(),
                 ),
               ),
-              error: (error, _) => Text(
-                error.toString(),
-                style: TextStyle(color: theme.colorScheme.error),
+              error: (error, _) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    error.toString(),
+                    style: TextStyle(color: theme.colorScheme.error),
+                  ),
+                  const SizedBox(height: 8),
+                  TextButton(
+                    key: const Key('categories_retry_button'),
+                    onPressed: () =>
+                        ref.read(cycleRefreshProvider.notifier).refresh(),
+                    child: const Text('Réessayer'),
+                  ),
+                ],
               ),
               data: (categories) => Column(
                 children: [

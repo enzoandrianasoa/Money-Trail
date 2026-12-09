@@ -12,13 +12,16 @@ import 'package:gestiondepense/features/expenses/domain/expense.dart';
 import 'package:gestiondepense/features/expenses/domain/expense_category.dart';
 import 'package:gestiondepense/features/expenses/presentation/expense_providers.dart';
 import 'package:gestiondepense/features/fixed_charges/presentation/fixed_charge_providers.dart';
+import 'package:gestiondepense/features/reminders/presentation/reminder_providers.dart';
 
 import '../../fakes/fake_clock.dart';
+import '../../fakes/fake_reminder_scheduler.dart';
 import '../../fakes/in_memory_auth_repository.dart';
 import '../../fakes/in_memory_budget_repository.dart';
 import '../../fakes/in_memory_category_repository.dart';
 import '../../fakes/in_memory_expense_repository.dart';
 import '../../fakes/in_memory_fixed_charge_repository.dart';
+import '../../fakes/in_memory_reminder_preferences_repository.dart';
 
 void main() {
   Widget buildTestApp({
@@ -37,6 +40,10 @@ void main() {
         fixedChargeRepositoryProvider.overrideWithValue(
           InMemoryFixedChargeRepository(),
         ),
+        reminderPreferencesRepositoryProvider.overrideWithValue(
+          InMemoryReminderPreferencesRepository(),
+        ),
+        reminderSchedulerProvider.overrideWithValue(FakeReminderScheduler()),
         clockProvider.overrideWithValue(clock),
       ],
       child: const MoneyTrailApp(),
