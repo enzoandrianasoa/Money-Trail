@@ -77,6 +77,53 @@ class SupabaseExpenseRepository implements ExpenseRepository {
     }
   }
 
+  @override
+  Future<Expense> updateExpense({
+    required String id,
+    required String categoryId,
+    required String categoryName,
+    required int amountMga,
+    required DateTime date,
+    String? note,
+  }) async {
+    final trimmedNote = note?.trim();
+    try {
+      final row = await _client
+          .from('expenses')
+          .update({
+            'category_id': categoryId,
+            'category_name': categoryName,
+            'amount_mga': amountMga,
+            'expense_date': _formatDate(date),
+            'note': (trimmedNote == null || trimmedNote.isEmpty) ? null : trimmedNote,
+          })
+          .eq('id', id)
+          .select('id, user_id, category_id, category_name, amount_mga, expense_date, note')
+          .single();
+
+      return _fromRow(row);
+    } on sb.PostgrestException catch (e) {
+      throw ExpenseFailure('Impossible de modifier la dépense (${e.message}).');
+    } catch (_) {
+      throw const ExpenseFailure(
+        'Impossible de modifier la dépense. Vérifie ta connexion.',
+      );
+    }
+  }
+
+  @override
+  Future<void> deleteExpense({required String id}) async {
+    try {
+      await _client.from('expenses').delete().eq('id', id);
+    } on sb.PostgrestException catch (e) {
+      throw ExpenseFailure('Impossible de supprimer la dépense (${e.message}).');
+    } catch (_) {
+      throw const ExpenseFailure(
+        'Impossible de supprimer la dépense. Vérifie ta connexion.',
+      );
+    }
+  }
+
   Expense _fromRow(Map<String, dynamic> row) {
     return Expense(
       id: row['id'] as String,

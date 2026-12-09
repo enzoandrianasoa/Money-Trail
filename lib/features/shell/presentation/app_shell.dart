@@ -5,6 +5,7 @@ import 'package:gestiondepense/features/auth/presentation/auth_providers.dart';
 import 'package:gestiondepense/features/budget/presentation/budget_providers.dart';
 import 'package:gestiondepense/features/budget/presentation/home_tab.dart';
 import 'package:gestiondepense/features/budget/presentation/settings_tab.dart';
+import 'package:gestiondepense/features/expenses/presentation/history_tab.dart';
 import 'package:gestiondepense/features/expenses/presentation/quick_expense_sheet.dart';
 
 /// Main 3-tab navigation shell displayed once the student is authenticated.
@@ -44,7 +45,7 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
 
     final pages = <Widget>[
       const HomeTab(),
-      const _HistoryPlaceholderTab(),
+      const HistoryTab(),
       SettingsTab(email: user?.email ?? ''),
     ];
 
@@ -82,17 +83,6 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
           ),
         ],
       ),
-    );
-  }
-}
-
-class _HistoryPlaceholderTab extends StatelessWidget {
-  const _HistoryPlaceholderTab();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Center(
-      child: Text('Historique des dépenses'),
     );
   }
 }

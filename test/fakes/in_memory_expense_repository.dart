@@ -56,4 +56,50 @@ class InMemoryExpenseRepository implements ExpenseRepository {
     _expenses.add(saved);
     return saved;
   }
+
+  @override
+  Future<Expense> updateExpense({
+    required String id,
+    required String categoryId,
+    required String categoryName,
+    required int amountMga,
+    required DateTime date,
+    String? note,
+  }) async {
+    final error = nextError;
+    if (error != null) {
+      nextError = null;
+      throw error;
+    }
+
+    final index = _expenses.indexWhere((e) => e.id == id);
+    if (index == -1) {
+      throw const ExpenseFailure('Dépense introuvable.');
+    }
+
+    final existing = _expenses[index];
+    final trimmedNote = note?.trim();
+    final updated = Expense(
+      id: existing.id,
+      userId: existing.userId,
+      categoryId: categoryId,
+      categoryName: categoryName,
+      amountMga: amountMga,
+      date: DateTime(date.year, date.month, date.day),
+      note: (trimmedNote == null || trimmedNote.isEmpty) ? null : trimmedNote,
+    );
+    _expenses[index] = updated;
+    return updated;
+  }
+
+  @override
+  Future<void> deleteExpense({required String id}) async {
+    final error = nextError;
+    if (error != null) {
+      nextError = null;
+      throw error;
+    }
+
+    _expenses.removeWhere((e) => e.id == id);
+  }
 }

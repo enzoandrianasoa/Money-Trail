@@ -17,4 +17,17 @@ abstract class ExpenseRepository {
     required DateTime date,
     String? note,
   });
+
+  /// Updates an existing expense's category, amount, date, or note.
+  Future<Expense> updateExpense({
+    required String id,
+    required String categoryId,
+    required String categoryName,
+    required int amountMga,
+    required DateTime date,
+    String? note,
+  });
+
+  /// Permanently deletes an expense by [id].
+  Future<void> deleteExpense({required String id});
 }

@@ -10,19 +10,24 @@ import 'package:gestiondepense/features/expenses/domain/expense.dart';
 import 'package:gestiondepense/features/expenses/domain/expense_category.dart';
 import 'package:gestiondepense/features/expenses/presentation/expense_providers.dart';
 
-/// Opens the modal bottom sheet for quick (< 5s) expense entry.
-Future<void> showQuickExpenseSheet(BuildContext context) {
+/// Opens the modal bottom sheet for quick (< 5s) expense entry or editing.
+Future<void> showQuickExpenseSheet(
+  BuildContext context, {
+  Expense? initialExpense,
+}) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (context) => const QuickExpenseSheet(),
+    builder: (context) => QuickExpenseSheet(initialExpense: initialExpense),
   );
 }
 
-/// Modal sheet allowing one-tap category selection and integer MGA entry.
+/// Modal sheet allowing one-tap category selection and integer MGA entry or editing.
 class QuickExpenseSheet extends ConsumerStatefulWidget {
-  const QuickExpenseSheet({super.key});
+  const QuickExpenseSheet({super.key, this.initialExpense});
+
+  final Expense? initialExpense;
 
   @override
   ConsumerState<QuickExpenseSheet> createState() => _QuickExpenseSheetState();
@@ -35,14 +40,26 @@ class _QuickExpenseSheetState extends ConsumerState<QuickExpenseSheet> {
 
   late DateTime _selectedDate;
   ExpenseCategory? _selectedCategory;
+  bool _categoryInitialized = false;
   bool _isSaving = false;
   String? _errorMessage;
 
   @override
   void initState() {
     super.initState();
-    final now = ref.read(clockProvider).now();
-    _selectedDate = DateTime(now.year, now.month, now.day);
+    final existing = widget.initialExpense;
+    if (existing != null) {
+      _amountController.text = existing.amountMga.toString();
+      _noteController.text = existing.note ?? '';
+      _selectedDate = DateTime(
+        existing.date.year,
+        existing.date.month,
+        existing.date.day,
+      );
+    } else {
+      final now = ref.read(clockProvider).now();
+      _selectedDate = DateTime(now.year, now.month, now.day);
+    }
   }
 
   @override
@@ -99,14 +116,27 @@ class _QuickExpenseSheetState extends ConsumerState<QuickExpenseSheet> {
     });
 
     try {
-      await ref.read(expenseRepositoryProvider).addExpense(
-            userId: user.id,
-            categoryId: category.id,
-            categoryName: category.name,
-            amountMga: amountMga,
-            date: _selectedDate,
-            note: _noteController.text,
-          );
+      final repo = ref.read(expenseRepositoryProvider);
+      final existing = widget.initialExpense;
+      if (existing == null) {
+        await repo.addExpense(
+          userId: user.id,
+          categoryId: category.id,
+          categoryName: category.name,
+          amountMga: amountMga,
+          date: _selectedDate,
+          note: _noteController.text,
+        );
+      } else {
+        await repo.updateExpense(
+          id: existing.id,
+          categoryId: category.id,
+          categoryName: category.name,
+          amountMga: amountMga,
+          date: _selectedDate,
+          note: _noteController.text,
+        );
+      }
       ref.read(cycleRefreshProvider.notifier).refresh();
       if (mounted) {
         Navigator.of(context).pop();
@@ -128,6 +158,17 @@ class _QuickExpenseSheetState extends ConsumerState<QuickExpenseSheet> {
     final today = ref.watch(clockProvider).now();
     final categoriesAsync = ref.watch(categoriesProvider);
     final categories = categoriesAsync.value ?? ExpenseCategory.predefined;
+    if (!_categoryInitialized &&
+        widget.initialExpense != null &&
+        categoriesAsync.hasValue) {
+      _categoryInitialized = true;
+      for (final category in categories) {
+        if (category.id == widget.initialExpense!.categoryId) {
+          _selectedCategory = category;
+          break;
+        }
+      }
+    }
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return Padding(
@@ -142,12 +183,17 @@ class _QuickExpenseSheetState extends ConsumerState<QuickExpenseSheet> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Nouvelle dépense',
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
+                  Expanded(
+                    child: Text(
+                      widget.initialExpense == null
+                          ? 'Nouvelle dépense'
+                          : 'Modifier la dépense',
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
+                  const SizedBox(width: 8),
                   ActionChip(
                     key: const Key('expense_date_button'),
                     avatar: const Icon(Icons.calendar_today, size: 16),

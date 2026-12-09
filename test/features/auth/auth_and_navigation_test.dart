@@ -9,11 +9,14 @@ import 'package:gestiondepense/features/auth/domain/auth_user.dart';
 import 'package:gestiondepense/features/auth/presentation/auth_providers.dart';
 import 'package:gestiondepense/features/budget/domain/budget.dart';
 import 'package:gestiondepense/features/budget/presentation/budget_providers.dart';
+import 'package:gestiondepense/features/expenses/presentation/expense_providers.dart';
 import 'package:gestiondepense/features/fixed_charges/presentation/fixed_charge_providers.dart';
 
 import '../../fakes/fake_clock.dart';
 import '../../fakes/in_memory_auth_repository.dart';
 import '../../fakes/in_memory_budget_repository.dart';
+import '../../fakes/in_memory_category_repository.dart';
+import '../../fakes/in_memory_expense_repository.dart';
 import '../../fakes/in_memory_fixed_charge_repository.dart';
 
 void main() {
@@ -47,6 +50,12 @@ void main() {
         budgetRepositoryProvider.overrideWithValue(budgetRepo),
         fixedChargeRepositoryProvider.overrideWithValue(
           InMemoryFixedChargeRepository(),
+        ),
+        categoryRepositoryProvider.overrideWithValue(
+          InMemoryCategoryRepository(),
+        ),
+        expenseRepositoryProvider.overrideWithValue(
+          InMemoryExpenseRepository(),
         ),
         clockProvider.overrideWithValue(FakeClock(now)),
       ],
