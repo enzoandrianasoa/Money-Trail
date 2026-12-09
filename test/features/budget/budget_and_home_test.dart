@@ -9,10 +9,12 @@ import 'package:gestiondepense/features/auth/presentation/auth_providers.dart';
 import 'package:gestiondepense/features/budget/domain/budget.dart';
 import 'package:gestiondepense/features/budget/domain/remaining_budget_calculator.dart';
 import 'package:gestiondepense/features/budget/presentation/budget_providers.dart';
+import 'package:gestiondepense/features/expenses/presentation/expense_providers.dart';
 
 import '../../fakes/fake_clock.dart';
 import '../../fakes/in_memory_auth_repository.dart';
 import '../../fakes/in_memory_budget_repository.dart';
+import '../../fakes/in_memory_category_repository.dart';
 
 void main() {
   Widget buildTestApp({
@@ -25,6 +27,9 @@ void main() {
       overrides: [
         authRepositoryProvider.overrideWithValue(authRepo),
         budgetRepositoryProvider.overrideWithValue(budgetRepo),
+        categoryRepositoryProvider.overrideWithValue(
+          InMemoryCategoryRepository(),
+        ),
         clockProvider.overrideWithValue(clock),
         currentCycleExpensesProvider.overrideWithValue(expenses),
       ],

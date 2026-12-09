@@ -7,6 +7,7 @@ import 'package:gestiondepense/core/money/mga_formatter.dart';
 import 'package:gestiondepense/features/auth/presentation/auth_providers.dart';
 import 'package:gestiondepense/features/budget/domain/budget.dart';
 import 'package:gestiondepense/features/budget/presentation/budget_providers.dart';
+import 'package:gestiondepense/features/expenses/presentation/categories_section.dart';
 import 'package:gestiondepense/features/fixed_charges/presentation/fixed_charges_section.dart';
 
 /// Budget & Réglages tab allowing the student to update their monthly budget or sign out.
@@ -152,6 +153,8 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
         ),
         const SizedBox(height: 16),
         const FixedChargesSection(),
+        const SizedBox(height: 16),
+        const CategoriesSection(),
         const SizedBox(height: 16),
         FilledButton.tonalIcon(
           key: const Key('sign_out_button'),
