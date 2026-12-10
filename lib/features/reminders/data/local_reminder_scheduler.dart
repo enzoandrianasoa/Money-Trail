@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
@@ -7,14 +8,17 @@ import 'package:gestiondepense/features/reminders/domain/reminder_scheduler.dart
 
 /// [ReminderScheduler] backed by `flutter_local_notifications`.
 class LocalReminderScheduler implements ReminderScheduler {
-  LocalReminderScheduler({FlutterLocalNotificationsPlugin? plugin})
-      : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
+  LocalReminderScheduler({
+    FlutterLocalNotificationsPlugin? plugin,
+    this.isWeb = kIsWeb,
+  }) : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
   static const int _dailyReminderId = 1001;
   static const String _channelId = 'daily_expense_reminder';
   static const String _channelName = 'Rappel quotidien';
 
   final FlutterLocalNotificationsPlugin _plugin;
+  final bool isWeb;
   bool _initialized = false;
 
   Future<void> _ensureInitialized() async {
@@ -22,10 +26,20 @@ class LocalReminderScheduler implements ReminderScheduler {
     tz.initializeTimeZones();
     const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
     const darwinSettings = DarwinInitializationSettings();
+    const linuxSettings = LinuxInitializationSettings(
+      defaultActionName: 'Ouvrir la notification',
+    );
+    const windowsSettings = WindowsInitializationSettings(
+      appName: 'Money Trail',
+      appUserModelId: 'com.gestiondepense.moneytrail',
+      guid: 'd49b0314-ee7a-4626-bf79-97cdb8a991bb',
+    );
     const settings = InitializationSettings(
       android: androidSettings,
       iOS: darwinSettings,
       macOS: darwinSettings,
+      linux: linuxSettings,
+      windows: windowsSettings,
     );
     await _plugin.initialize(settings: settings);
     _initialized = true;
@@ -56,6 +70,7 @@ class LocalReminderScheduler implements ReminderScheduler {
     required int hour,
     required int minute,
   }) async {
+    if (isWeb) return;
     try {
       await _ensureInitialized();
       await _requestPermissions();
@@ -68,6 +83,9 @@ class LocalReminderScheduler implements ReminderScheduler {
           priority: Priority.defaultPriority,
         ),
         iOS: DarwinNotificationDetails(),
+        macOS: DarwinNotificationDetails(),
+        linux: LinuxNotificationDetails(),
+        windows: WindowsNotificationDetails(),
       );
       await _plugin.zonedSchedule(
         id: _dailyReminderId,
@@ -87,6 +105,7 @@ class LocalReminderScheduler implements ReminderScheduler {
 
   @override
   Future<void> cancelDailyReminder() async {
+    if (isWeb) return;
     try {
       await _ensureInitialized();
       await _plugin.cancel(id: _dailyReminderId);

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -140,6 +141,16 @@ class ReminderSection extends ConsumerWidget {
                     ),
                     onTap: () => _pickTime(context, ref, prefs),
                   ),
+                  if (kIsWeb)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(
+                        'Note : les notifications automatiques nécessitent l\'application mobile (Android / iOS).',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
