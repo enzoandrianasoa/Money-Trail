@@ -11,7 +11,9 @@ abstract class AuthRepository {
     required String password,
   });
 
-  Future<void> signUpWithEmail({
+  /// Creates an account and returns `true` if a session is immediately active,
+  /// or `false` if email confirmation is required before signing in.
+  Future<bool> signUpWithEmail({
     required String email,
     required String password,
   });

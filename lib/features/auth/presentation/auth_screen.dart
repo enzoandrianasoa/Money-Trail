@@ -22,11 +22,21 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   bool _isSignUp = false;
   bool _isLoading = false;
   String? _errorMessage;
+  String? _infoMessage;
 
   @override
   void initState() {
     super.initState();
     _errorMessage = widget.initialError;
+  }
+
+  @override
+  void didUpdateWidget(covariant AuthScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialError != oldWidget.initialError &&
+        widget.initialError != null) {
+      _errorMessage = widget.initialError;
+    }
   }
 
   @override
@@ -38,13 +48,25 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
   Future<void> _submitEmailAuth() async {
     if (!_formKey.currentState!.validate()) return;
-    await _runAuthAction(() {
+    await _runAuthAction(() async {
       final repo = ref.read(authRepositoryProvider);
       final email = _emailController.text.trim();
       final password = _passwordController.text;
-      return _isSignUp
-          ? repo.signUpWithEmail(email: email, password: password)
-          : repo.signInWithEmail(email: email, password: password);
+      if (_isSignUp) {
+        final signedIn = await repo.signUpWithEmail(
+          email: email,
+          password: password,
+        );
+        if (!signedIn && mounted) {
+          setState(() {
+            _isSignUp = false;
+            _infoMessage =
+                'Compte créé ! Vérifie ta boîte mail pour confirmer ton adresse avant de te connecter.';
+          });
+        }
+      } else {
+        await repo.signInWithEmail(email: email, password: password);
+      }
     });
   }
 
@@ -52,6 +74,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     setState(() {
       _isLoading = true;
       _errorMessage = null;
+      _infoMessage = null;
     });
     try {
       await action();
@@ -115,6 +138,22 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       ),
                       const SizedBox(height: 16),
                     ],
+                    if (_infoMessage != null) ...[
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primaryContainer,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          _infoMessage!,
+                          style: TextStyle(
+                            color: theme.colorScheme.onPrimaryContainer,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
                     TextFormField(
                       key: const Key('auth_email_field'),
                       controller: _emailController,
@@ -167,6 +206,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           : () => setState(() {
                               _isSignUp = !_isSignUp;
                               _errorMessage = null;
+                              _infoMessage = null;
                             }),
                       child: Text(
                         _isSignUp

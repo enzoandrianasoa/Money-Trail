@@ -9,11 +9,13 @@ class InMemoryAuthRepository implements AuthRepository {
     AuthUser? initialUser,
     Map<String, String>? registeredAccounts,
     this.nextError,
+    this.requireEmailConfirmation = false,
   }) : _currentUser = initialUser,
        _accounts = {...?registeredAccounts};
 
   final Map<String, String> _accounts;
   final _controller = StreamController<AuthUser?>.broadcast();
+  final bool requireEmailConfirmation;
 
   AuthUser? _currentUser;
   AuthFailure? nextError;
@@ -42,7 +44,7 @@ class InMemoryAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> signUpWithEmail({
+  Future<bool> signUpWithEmail({
     required String email,
     required String password,
   }) async {
@@ -51,7 +53,11 @@ class InMemoryAuthRepository implements AuthRepository {
       throw const AuthFailure('Un compte existe déjà avec cet email.');
     }
     _accounts[email] = password;
+    if (requireEmailConfirmation) {
+      return false;
+    }
     _setUser(AuthUser(id: 'user-${_accounts.length}', email: email));
+    return true;
   }
 
   @override

@@ -19,9 +19,14 @@ class SupabaseAuthRepository implements AuthRepository {
 
   @override
   Stream<AuthUser?> watchAuthState() {
-    return _client.auth.onAuthStateChange.map(
-      (event) => _mapUser(event.session?.user),
-    );
+    return _client.auth.onAuthStateChange
+        .map((event) => _mapUser(event.session?.user))
+        .handleError((Object error, StackTrace stackTrace) {
+          if (error is sb.AuthException) {
+            throw AuthFailure(error.message);
+          }
+          Error.throwWithStackTrace(error, stackTrace);
+        });
   }
 
   @override
@@ -39,12 +44,16 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> signUpWithEmail({
+  Future<bool> signUpWithEmail({
     required String email,
     required String password,
   }) async {
     try {
-      await _client.auth.signUp(email: email, password: password);
+      final response = await _client.auth.signUp(
+        email: email,
+        password: password,
+      );
+      return response.session != null;
     } on sb.AuthException catch (e) {
       throw AuthFailure(e.message);
     } catch (_) {

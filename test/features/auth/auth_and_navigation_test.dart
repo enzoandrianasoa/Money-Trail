@@ -195,4 +195,36 @@ void main() {
 
     expect(find.byKey(const Key('auth_submit_button')), findsOneWidget);
   });
+
+  testWidgets('sign-up requiring email confirmation shows verification notice', (
+    tester,
+  ) async {
+    final authRepo = InMemoryAuthRepository(requireEmailConfirmation: true);
+    addTearDown(authRepo.dispose);
+
+    await tester.pumpWidget(buildTestApp(authRepo));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('auth_toggle_mode_button')));
+    await tester.pump();
+
+    await tester.enterText(
+      find.byKey(const Key('auth_email_field')),
+      'rabe@univ.mg',
+    );
+    await tester.enterText(
+      find.byKey(const Key('auth_password_field')),
+      'secret123',
+    );
+    await tester.tap(find.byKey(const Key('auth_submit_button')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Compte créé ! Vérifie ta boîte mail pour confirmer ton adresse avant de te connecter.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Se connecter'), findsOneWidget);
+  });
 }
