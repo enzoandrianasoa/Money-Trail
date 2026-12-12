@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:gestiondepense/core/branding/money_trail_logo.dart';
 import 'package:gestiondepense/features/auth/presentation/auth_providers.dart';
 import 'package:gestiondepense/features/budget/presentation/budget_providers.dart';
 import 'package:gestiondepense/features/budget/presentation/home_tab.dart';
@@ -49,9 +50,24 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
       SettingsTab(email: user?.email ?? ''),
     ];
 
+    final theme = Theme.of(context);
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Money Trail'),
+        toolbarHeight: 64,
+        titleSpacing: 16,
+        backgroundColor: theme.colorScheme.surface,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        title: const MoneyTrailBrandLockup(),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(
+            height: 1,
+            thickness: 1,
+            color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6),
+          ),
+        ),
       ),
       body: pages[_selectedIndex],
       floatingActionButton: _selectedIndex == 0 && currentBudget != null

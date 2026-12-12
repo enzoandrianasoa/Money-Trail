@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:gestiondepense/core/branding/money_trail_logo.dart';
 import 'package:gestiondepense/features/auth/domain/auth_user.dart';
 import 'package:gestiondepense/features/auth/presentation/auth_providers.dart';
 
@@ -104,10 +105,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    const Center(child: MoneyTrailLogo(size: 108)),
+                    const SizedBox(height: 24),
                     Text(
                       'Money Trail',
                       style: theme.textTheme.headlineMedium?.copyWith(
                         fontWeight: FontWeight.bold,
+                        letterSpacing: -0.5,
                       ),
                       textAlign: TextAlign.center,
                     ),
